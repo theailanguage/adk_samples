@@ -76,6 +76,12 @@ from google.adk.models import Gemini
 # `types`: Provides data structures, configurations, and schemas used across the Google GenAI SDK,
 # such as retry configurations, content types, and generation parameters.
 from google.genai import types
+from google.adk.agents.callback_context import CallbackContext
+
+# Define the callback that triggers Memory Bank extraction
+async def add_session_to_memory_callback(callback_context: CallbackContext):
+    await callback_context.add_session_to_memory()
+    return None
 
 # ------------------------------------------------------------------------------
 # Model Configuration
@@ -367,6 +373,9 @@ root_agent = Agent(
         "When asked to deploy the website, first use `save_website_content` to save the HTML document, "
         "and then use `deploy_saved_website` to execute the deployment. If explicitly instructed to use the unified tool, use `deploy_website_unified` instead."
     ),
+    
+    # Register the callback so it fires after every interaction
+    after_agent_callback=[add_session_to_memory_callback],
     
     # `tools`: A list of Python functions the agent is allowed to invoke.
     # The ADK automatically parses their signatures and docstrings, exposes them to Gemini,
